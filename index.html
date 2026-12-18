@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Коя е моята бъдеща професия? | 2027</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Falling Snow & Confetti Canvases */
+    #snow-canvas,
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #snow-canvas {
+      z-index: 1;
+    }
+    #confetti-canvas {
+      z-index: 100;
+    }
+
+    /* Sound toggle button - hidden per request */
+    .sound-btn {
+      display: none !important;
+    }
+
+    .container {
+      position: relative;
+      z-index: 10;
+      max-width: 1100px;
+      width: 100%;
+      text-align: center;
+    }
+
+    header {
+      margin-bottom: 36px;
+    }
+
+    .school-logo {
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #fff;
+      padding: 4px;
+      border: 3px solid #ffd200;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      margin: 0 auto 14px;
+      display: block;
+    }
+
+    .badge {
+      display: inline-block;
+      background: linear-gradient(90deg, #f7971e, #ffd200);
+      color: #1f2937;
+      padding: 6px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 0.5px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 15px rgba(255, 210, 0, 0.35);
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 4vw, 3rem);
+      font-weight: 800;
+      margin-bottom: 10px;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .subtitle {
+      font-size: 1.1rem;
+      color: #e2e8f0;
+      max-width: 650px;
+      margin: 0 auto;
+    }
+
+    /* Gift boxes grid */
+    .gifts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px 20px;
+      justify-items: center;
+      margin: 20px auto 36px;
+      max-width: 980px;
+    }
+
+    @media (min-width: 640px) {
+      .gifts-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 34px 24px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .gifts-grid {
+        grid-template-columns: repeat(6, 1fr);
+        gap: 24px 16px;
+      }
+    }
+
+    .gift-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.25s ease;
+    }
+
+    .gift-wrapper:hover:not(.opened) {
+      transform: translateY(-10px) scale(1.05);
+    }
+
+    .gift-wrapper:hover:not(.opened) .gift-box {
+      animation: wobble 0.6s ease-in-out infinite;
+    }
+
+    @keyframes wobble {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-4deg); }
+      75% { transform: rotate(4deg); }
+    }
+
+    .gift-box {
+      position: relative;
+      width: 120px;
+      height: 110px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .gift-lid {
+      position: relative;
+      width: 126px;
+      height: 30px;
+      border-radius: 6px;
+      z-index: 3;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s;
+    }
+
+    .gift-lid::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 0;
+      transform: translateX(-50%);
+      width: 20px;
+      height: 100%;
+      background: #ffd700;
+    }
+
+    /* Bow */
+    .bow {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 44px;
+      height: 22px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .bow::before,
+    .bow::after {
+      content: '';
+      width: 22px;
+      height: 22px;
+      border: 5px solid #ffd700;
+      border-radius: 50% 50% 0 50%;
+      transform: rotate(45deg);
+      background: transparent;
+    }
+
+    .bow::after {
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+    }
+
+    .gift-body {
+      position: relative;
+      width: 110px;
+      height: 82px;
+      border-radius: 0 0 10px 10px;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .gift-body::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 0;
+      transform: translateX(-50%);
+      width: 20px;
+      height: 100%;
+      background: #ffd700;
+    }
+
+    .gift-body::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%);
+      width: 100%;
+      height: 14px;
+      background: #ffd700;
+    }
+
+    .gift-number {
+      margin-top: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #f8fafc;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .gift-wrapper.opened .gift-lid {
+      transform: translateY(-42px) rotate(-18deg) scale(0.9);
+      opacity: 0.35;
+    }
+
+    .gift-wrapper.opened {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    /* Color themes for the 6 boxes */
+    .theme-1 .gift-lid, .theme-1 .gift-body { background: linear-gradient(145deg, #e63946, #b5172e); }
+    .theme-2 .gift-lid, .theme-2 .gift-body { background: linear-gradient(145deg, #2a9d8f, #1d7066); }
+    .theme-3 .gift-lid, .theme-3 .gift-body { background: linear-gradient(145deg, #457b9d, #264d66); }
+    .theme-4 .gift-lid, .theme-4 .gift-body { background: linear-gradient(145deg, #9b5de5, #6c2eb9); }
+    .theme-5 .gift-lid, .theme-5 .gift-body { background: linear-gradient(145deg, #f4a261, #d9772b); }
+    .theme-6 .gift-lid, .theme-6 .gift-body { background: linear-gradient(145deg, #00b4d8, #0077b6); }
+
+    /* Reset button */
+    .controls {
+      margin-top: 10px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #f7971e, #ffd200);
+      color: #1f2937;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(255, 210, 0, 0.35);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 8px 25px rgba(255, 210, 0, 0.5);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 28, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 90;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      background: linear-gradient(160deg, #ffffff 0%, #f1f5f9 100%);
+      color: #1e293b;
+      max-width: 520px;
+      width: 100%;
+      border-radius: 24px;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+      border: 3px solid #ffd200;
+      transform: scale(0.9);
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes popIn {
+      to { transform: scale(1); }
+    }
+
+    .modal-icon {
+      font-size: 3.4rem;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 12px;
+    }
+
+    .modal-school {
+      font-size: 1.1rem;
+      line-height: 1.5;
+      color: #334155;
+      margin-bottom: 18px;
+    }
+
+    .modal-profession-label {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #64748b;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .modal-profession {
+      display: inline-block;
+      background: linear-gradient(135deg, #203a43, #2c5364);
+      color: #ffd200;
+      font-size: 1.45rem;
+      font-weight: 800;
+      padding: 12px 24px;
+      border-radius: 14px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 20px rgba(32, 58, 67, 0.3);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    footer {
+      position: relative;
+      z-index: 10;
+      margin-top: 28px;
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+  <canvas id="confetti-canvas"></canvas>
+
+  <button id="soundToggle" class="sound-btn" aria-label="Управление на звука" style="display:none;">
+    🔇 Музика: Изкл.
+  </button>
+
+  <main class="container">
+    <header>
+      <div id="schoolLogo" class="school-logo" aria-label="Лого на ПГ по туризъм Д-р Васил Берон" style="display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;">
+        <svg viewBox="0 0 200 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="100" r="98" fill="#ffffff" stroke="#1b5e20" stroke-width="4"/>
+          <defs>
+            <path id="topArc" d="M 22,100 A 78,78 0 1,1 178,100"/>
+            <path id="botArc" d="M 176,108 A 76,76 0 0,1 24,108"/>
+          </defs>
+          <text fill="#1b5e20" font-size="12.2" font-weight="800" letter-spacing="1.6">
+            <textPath href="#topArc" startOffset="50%" text-anchor="middle">ПРОФЕСИОНАЛНА ГИМНАЗИЯ ПО ТУРИЗЪМ</textPath>
+          </text>
+          <text fill="#1b5e20" font-size="11.5" font-weight="800" letter-spacing="2">
+            <textPath href="#botArc" startOffset="50%" text-anchor="middle">• ВЕЛИКО ТЪРНОВО •</textPath>
+          </text>
+          <g fill="none" stroke="#1b5e20" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M56,120 L56,72 L86,72 L86,120"/>
+            <path d="M96,72 L120,72 L120,120"/>
+            <path d="M126,72 L152,72 M139,72 L139,120"/>
+          </g>
+          <text x="100" y="136" text-anchor="middle" fill="#1b5e20" font-size="8.2" font-weight="700">ПГ по туризъм „Д-р Васил Берон“</text>
+          <text x="100" y="147" text-anchor="middle" fill="#2e7d32" font-size="7.6" font-weight="600">Велико Търново</text>
+        </svg>
+      </div>
+      <div class="badge">✨ Новогодишен късмет 2027 ✨</div>
+      <h1>Коя е моята бъдеща професия?</h1>
+      <p class="subtitle">
+        Избери една от 6-те празнични кутии с подаръци и разкрий каква е твоята бъдеща професия в ПГ по туризъм „Д-р Васил Берон“!
+      </p>
+    </header>
+
+    <section class="gifts-grid" id="giftsGrid"></section>
+
+    <div class="controls">
+      <button id="resetBtn" class="btn-primary">🔄 Опитай отново</button>
+    </div>
+
+    <footer>ПГ по туризъм „Д-р Васил Берон“ • Щастлива 2027 година!</footer>
+  </main>
+
+  <div class="modal-overlay" id="resultModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-icon">🎉🎁✨</div>
+      <h2 class="modal-title">Щастлива 2027 година!</h2>
+      <p class="modal-school">
+        Твоето бъдещо училище е<br />
+        <strong>ПГ по туризъм „Д-р Васил Берон“</strong>
+      </p>
+      <div class="modal-profession-label">Твоята бъдеща професия е:</div>
+      <div class="modal-profession" id="professionText">Хотелиерство</div>
+      <div class="modal-actions">
+        <button id="closeModalBtn" class="btn-secondary">Затвори</button>
+        <button id="retryModalBtn" class="btn-primary">Опитай отново</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const professions = [
+      "Хотелиерство",
+      "Ресторантьорство и кетъринг",
+      "Готварство",
+      "Организиране на събития",
+      "Рекламна графика",
+      "Екскурзовод"
+    ];
+
+    let shuffledProfessions = [];
+    const giftsGrid = document.getElementById('giftsGrid');
+    const resultModal = document.getElementById('resultModal');
+    const professionText = document.getElementById('professionText');
+    const resetBtn = document.getElementById('resetBtn');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const retryModalBtn = document.getElementById('retryModalBtn');
+
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function renderGifts() {
+      shuffledProfessions = shuffle(professions);
+      giftsGrid.innerHTML = '';
+
+      shuffledProfessions.forEach((profession, index) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = `gift-wrapper theme-${index + 1}`;
+        wrapper.innerHTML = `
+          <div class="gift-box">
+            <div class="gift-lid">
+              <div class="bow"></div>
+            </div>
+            <div class="gift-body"></div>
+          </div>
+          <div class="gift-number">Кутия ${index + 1}</div>
+        `;
+
+        wrapper.addEventListener('mouseenter', () => {
+          if (!wrapper.classList.contains('opened')) {
+            playHoverSound();
+          }
+        });
+
+        wrapper.addEventListener('click', () => {
+          if (!musicEnabled && !userManuallyMuted) {
+            startAudioContextAndMusic();
+          }
+          if (wrapper.classList.contains('opened')) return;
+          wrapper.classList.add('opened');
+          playOpenGiftSound();
+          launchConfetti();
+          professionText.textContent = profession;
+          setTimeout(() => {
+            resultModal.classList.add('active');
+          }, 260);
+        });
+
+        giftsGrid.appendChild(wrapper);
+      });
+    }
+
+    function resetGame() {
+      playClickSound();
+      resultModal.classList.remove('active');
+      renderGifts();
+    }
+
+    resetBtn.addEventListener('click', resetGame);
+    retryModalBtn.addEventListener('click', resetGame);
+    closeModalBtn.addEventListener('click', () => {
+      playClickSound();
+      resultModal.classList.remove('active');
+    });
+    resultModal.addEventListener('click', (e) => {
+      if (e.target === resultModal) {
+        resultModal.classList.remove('active');
+      }
+    });
+
+    /* --- Web Audio API: Cheerful 110 BPM music + SFX (auto-starts on first tap, no visible toggle) --- */
+    let audioCtx = null;
+    let musicEnabled = false;
+    let userManuallyMuted = true;
+    let musicInterval = null;
+    let stepIndex = 0;
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, duration, type = 'triangle', gainVal = 0.08, delay = 0) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playHoverSound() {
+      if (!musicEnabled || !audioCtx) return;
+      playTone(660, 0.08, 'sine', 0.03);
+    }
+
+    function playClickSound() {
+      if (!audioCtx) ensureAudioContext();
+      playTone(523.25, 0.09, 'triangle', 0.06);
+      playTone(659.25, 0.11, 'triangle', 0.05, 0.05);
+    }
+
+    function playOpenGiftSound() {
+      if (!audioCtx) ensureAudioContext();
+      playTone(220, 0.08, 'sine', 0.14);
+      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+      notes.forEach((n, i) => {
+        playTone(n, 0.28, 'triangle', 0.09, 0.06 + i * 0.065);
+      });
+    }
+
+    const bassLine = [130.81, 0, 164.81, 0, 196.0, 0, 164.81, 0, 146.83, 0, 174.61, 0, 220.0, 0, 174.61, 0];
+    const melodyLine = [523.25, 587.33, 659.25, 0, 659.25, 587.33, 523.25, 0, 587.33, 659.25, 698.46, 0, 783.99, 659.25, 523.25, 0];
+    const chordNotes = [
+      [261.63, 329.63, 392.0],
+      [261.63, 329.63, 392.0],
+      [293.66, 349.23, 440.0],
+      [246.94, 293.66, 392.0]
+    ];
+
+    function scheduleMusicStep() {
+      if (!musicEnabled || !audioCtx) return;
+      const s = stepIndex % 16;
+      if (bassLine[s] > 0) playTone(bassLine[s], 0.22, 'triangle', 0.07);
+      if (s % 4 === 2) {
+        const chord = chordNotes[Math.floor(s / 4) % chordNotes.length];
+        chord.forEach(f => playTone(f, 0.14, 'sine', 0.025));
+      }
+      if (melodyLine[s] > 0) playTone(melodyLine[s], 0.18, 'sine', 0.045);
+      stepIndex++;
+    }
+
+    function startAudioContextAndMusic() {
+      userManuallyMuted = false;
+      ensureAudioContext();
+      if (!musicEnabled) {
+        musicEnabled = true;
+        if (!musicInterval) {
+          musicInterval = setInterval(scheduleMusicStep, 272);
+        }
+      }
+    }
+
+    /* --- Snow animation --- */
+    const snowCanvas = document.getElementById('snow-canvas');
+    const sCtx = snowCanvas.getContext('2d');
+    let snowflakes = [];
+
+    function resizeCanvases() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+
+    function initSnow() {
+      snowflakes = Array.from({ length: 70 }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: Math.random() * 3 + 1.2,
+        speed: Math.random() * 1.2 + 0.4,
+        drift: Math.random() * 0.6 - 0.3
+      }));
+    }
+
+    function drawSnow() {
+      sCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      sCtx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+      sCtx.beginPath();
+      for (const f of snowflakes) {
+        sCtx.moveTo(f.x, f.y);
+        sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        f.y += f.speed;
+        f.x += f.drift;
+        if (f.y > snowCanvas.height) {
+          f.y = -5;
+          f.x = Math.random() * snowCanvas.width;
+        }
+      }
+      sCtx.fill();
+      requestAnimationFrame(drawSnow);
+    }
+
+    /* --- Confetti animation --- */
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let confettiPieces = [];
+    const confettiColors = ['#ffd200', '#e63946', '#2a9d8f', '#00b4d8', '#9b5de5', '#f4a261', '#ffffff'];
+
+    function launchConfetti() {
+      const originX = window.innerWidth / 2;
+      const originY = window.innerHeight / 2;
+      for (let i = 0; i < 120; i++) {
+        confettiPieces.push({
+          x: originX,
+          y: originY,
+          vx: (Math.random() - 0.5) * 14,
+          vy: (Math.random() - 0.8) * 14,
+          size: Math.random() * 8 + 4,
+          color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+          rotation: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 10,
+          life: 100 + Math.random() * 40
+        });
+      }
+    }
+
+    function drawConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiPieces = confettiPieces.filter(p => p.life > 0);
+      for (const p of confettiPieces) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.25;
+        p.rotation += p.vRot;
+        p.life -= 1;
+
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.rotation * Math.PI) / 180);
+        cCtx.fillStyle = p.color;
+        cCtx.globalAlpha = Math.max(0, p.life / 120);
+        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        cCtx.restore();
+      }
+      requestAnimationFrame(drawConfetti);
+    }
+
+    window.addEventListener('resize', resizeCanvases);
+    resizeCanvases();
+    initSnow();
+    drawSnow();
+    drawConfetti();
+    renderGifts();
+  </script>
+</body>
+</html>
